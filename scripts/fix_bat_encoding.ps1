@@ -1,4 +1,4 @@
-# แปลงไฟล์ .bat บน Desktop จาก UTF-8 เป็น Windows-874 (codepage ไทย)
+﻿# แปลงไฟล์ .bat บน Desktop จาก UTF-8 เป็น Windows-874 (codepage ไทย)
 # เพราะ cmd.exe อ่านไฟล์ .bat ด้วย codepage ของระบบ ไม่ใช่ UTF-8
 # ถ้าปล่อยเป็น UTF-8 ข้อความไทยจะเพี้ยนและคำสั่งจะพัง
 

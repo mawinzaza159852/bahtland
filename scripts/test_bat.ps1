@@ -1,4 +1,4 @@
-# ทดสอบไฟล์ .bat บน Desktop — รันจริงแล้วเก็บ output (อ่านด้วย codepage 874)
+﻿# ทดสอบไฟล์ .bat บน Desktop — รันจริงแล้วเก็บ output (อ่านด้วย codepage 874)
 # ใช้: powershell -File test_bat.ps1 "2-"     (pattern ชื่อไฟล์)
 param([string]$Pattern = "2-")
 
