@@ -1,9 +1,17 @@
 "use client";
 
-/** ระบบสะสมความคืบหน้า: ดาว เหรียญตรา (badges) เก็บใน localStorage */
+/**
+ * ระบบสะสมความคืบหน้า: ดาว เหรียญตรา (badges) เก็บใน localStorage
+ *
+ * ⚠️ ชื่อ/คำอธิบายของเหรียญตรา และตัวเลขเงื่อนไขการได้
+ *    ย้ายไปอยู่ที่ src/config/bahtland.ts แล้ว (หัวข้อ 5)
+ */
 
 import { useEffect, useState } from "react";
-import { ALL_MONEY } from "./money";
+import { ALL_MONEY, BADGE_GOALS, BADGES } from "@/config/bahtland";
+
+export type { BadgeDef } from "@/config/bahtland";
+export { BADGES } from "@/config/bahtland";
 
 const KEY = "bahtland-progress-v1";
 const EVENT = "bahtland-progress-changed";
@@ -25,24 +33,6 @@ export const EMPTY_PROGRESS: Progress = {
   marketBest: 0,
   changeBest: 0,
 };
-
-export interface BadgeDef {
-  id: string;
-  emoji: string;
-  name: string;
-  description: string;
-}
-
-export const BADGES: BadgeDef[] = [
-  { id: "explorer", emoji: "🔍", name: "นักสำรวจตัวน้อย", description: "ดูข้อมูลครบทุกชิ้นในพิพิธภัณฑ์" },
-  { id: "first-shop", emoji: "🛍️", name: "นักช้อปมือใหม่", description: "จ่ายเงินถูกครั้งแรกในตลาดนัด" },
-  { id: "shop-master", emoji: "🏆", name: "นักคำนวณปรมาจารย์", description: "ชนะตลาดนัดติดต่อกัน 5 รอบ" },
-  { id: "first-change", emoji: "💰", name: "พี่อั่งเปามือใหม่", description: "ทอนเงินถูกครั้งแรก" },
-  { id: "change-master", emoji: "👑", name: "เจ้าของร้านตัวจริง", description: "ทอนเงินถูกติดต่อกัน 5 รอบ" },
-  { id: "star-10", emoji: "⭐", name: "สะสมดาว 10 ดวง", description: "เก็บดาวครบ 10 ดวง" },
-  { id: "star-50", emoji: "🌟", name: "ดวงดาวแห่ง BahtLand", description: "เก็บดาวครบ 50 ดวง" },
-  { id: "coin-20", emoji: "🪙", name: "กระปุกสลากดินแดน", description: "สะสมเหรียญครบ 20 เหรียญ" },
-];
 
 function read(): Progress {
   if (typeof window === "undefined") return EMPTY_PROGRESS;
@@ -67,25 +57,28 @@ function update(fn: (p: Progress) => Progress): Progress {
   return next;
 }
 
+/** เพิ่มดาว — ตรวจเงื่อนไขเหรียญตราดาวอัตโนมัติ */
 export function addStars(n: number): Progress {
   return update((p) => {
     const stars = p.stars + n;
     const gained: string[] = [];
-    if (stars >= 10) gained.push("star-10");
-    if (stars >= 50) gained.push("star-50");
+    if (stars >= BADGE_GOALS.starsTier1) gained.push("star-10");
+    if (stars >= BADGE_GOALS.starsTier2) gained.push("star-50");
     return { ...p, stars, badges: [...new Set([...p.badges, ...gained])] };
   });
 }
 
+/** เพิ่มเหรียญสะสม — ตรวจเงื่อนไขเหรียญตราเหรียญอัตโนมัติ */
 export function addCoins(n: number): Progress {
   return update((p) => {
     const coins = p.coins + n;
     const gained: string[] = [];
-    if (coins >= 20) gained.push("coin-20");
+    if (coins >= BADGE_GOALS.coins) gained.push("coin-20");
     return { ...p, coins, badges: [...new Set([...p.badges, ...gained])] };
   });
 }
 
+/** บันทึกว่าเด็กเปิดดูเงินชิ้นนี้ในพิพิธภัณฑ์แล้ว */
 export function markMuseumSeen(id: string): Progress {
   return update((p) => {
     const museumSeen = [...new Set([...p.museumSeen, id])];
@@ -101,7 +94,7 @@ export function recordMarketRound(win: boolean): Progress {
     const streak = win ? p.marketBest + 1 : 0;
     const gained: string[] = [];
     if (win) gained.push("first-shop");
-    if (streak >= 5) gained.push("shop-master");
+    if (streak >= BADGE_GOALS.winStreak) gained.push("shop-master");
     return { ...p, marketBest: streak, badges: [...new Set([...p.badges, ...gained])] };
   });
 }
@@ -112,11 +105,12 @@ export function recordChangeRound(win: boolean): Progress {
     const streak = win ? p.changeBest + 1 : 0;
     const gained: string[] = [];
     if (win) gained.push("first-change");
-    if (streak >= 5) gained.push("change-master");
+    if (streak >= BADGE_GOALS.winStreak) gained.push("change-master");
     return { ...p, changeBest: streak, badges: [...new Set([...p.badges, ...gained])] };
   });
 }
 
+/** ล้างความคืบหน้าทั้งหมด */
 export function resetProgress(): void {
   write(EMPTY_PROGRESS);
 }

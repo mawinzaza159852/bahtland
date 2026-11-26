@@ -1,48 +1,8 @@
 import Link from "next/link";
 import StarBar from "@/components/StarBar";
+import { ZONES } from "@/config/bahtland";
 
-const ZONES = [
-  {
-    href: "/museum",
-    emoji: "🏛️",
-    num: "1",
-    title: "พิพิธภัณฑ์มหัศจรรย์",
-    desc: "มาดูเหรียญและธนบัตรไทยทั้งหมด กดฟังเสียงบรรยายได้ด้วยนะ!",
-    bg: "bg-violet-100",
-    border: "border-violet-400",
-    badge: "bg-violet-500",
-  },
-  {
-    href: "/market",
-    emoji: "🛒",
-    num: "2",
-    title: "ตลาดนัดนักคำนวณ",
-    desc: "เลือกเหรียญและธนบัตรจ่ายเงินให้ตรงกับราคาสินค้า",
-    bg: "bg-orange-100",
-    border: "border-orange-400",
-    badge: "bg-orange-500",
-  },
-  {
-    href: "/change",
-    emoji: "🧧",
-    num: "3",
-    title: "พี่อั่งเปาพาช้อปทอนเงิน",
-    desc: "ลูกค้าจ่ายเงินมาแล้ว ช่วยพี่อั่งเปาทอนเงินให้ถูกต้องเถอะ!",
-    bg: "bg-emerald-100",
-    border: "border-emerald-400",
-    badge: "bg-emerald-500",
-  },
-  {
-    href: "/rewards",
-    emoji: "🏆",
-    num: "4",
-    title: "มุมสะสมความสำเร็จ",
-    desc: "ดูดาวและเหรียญตราที่น้องๆ สะสมได้จากการเล่นทุกเกม",
-    bg: "bg-amber-100",
-    border: "border-amber-400",
-    badge: "bg-amber-500",
-  },
-] as const;
+/** ⚙️ ชื่อและคำโปรย 4 โซน อยู่ที่ src/config/bahtland.ts (หัวข้อ 6) */
 
 export default function HomePage() {
   return (

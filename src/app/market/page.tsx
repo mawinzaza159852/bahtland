@@ -6,50 +6,32 @@ import StarBar from "@/components/StarBar";
 import BanknoteSVG from "@/components/money/BanknoteSVG";
 import CoinSVG from "@/components/money/CoinSVG";
 import SpeakButton from "@/components/SpeakButton";
+import { MARKET_GAME, MESSAGES } from "@/config/bahtland";
 import { ALL_MONEY, getMoneyById, satangToText } from "@/lib/money";
 import { addCoins, addStars, recordMarketRound, useProgress } from "@/lib/progress";
 import { sfxCorrect, sfxPop, sfxRemove, sfxStar, sfxWin, sfxWrong } from "@/lib/sfx";
 
-const TOTAL_ROUNDS = 5;
+/** ⚙️ ตั้งค่าสินค้า/ราคา/จำนวนรอบ ทั้งหมดอยู่ที่ src/config/bahtland.ts (หัวข้อ 3) */
+const TOTAL_ROUNDS = MARKET_GAME.totalRounds;
+const PRODUCTS = MARKET_GAME.products;
+type Product = (typeof PRODUCTS)[number];
 
-/** สินค้าในตลาดนัด (ราคาเป็นสตางค์) */
-const PRODUCTS = [
-  { emoji: "🍬", name: "ลูกอมองุ่น" },
-  { emoji: "🥛", name: "นมกล่อง" },
-  { emoji: "🍞", name: "ขนมปัง" },
-  { emoji: "🍊", name: "ส้มโอหวาน" },
-  { emoji: "✏️", name: "ดินสอสี" },
-  { emoji: "🧸", name: "ตุ๊กตาหมี" },
-  { emoji: "📚", name: "หนังสือนิทาน" },
-  { emoji: "⚽", name: "ลูกบอล" },
-  { emoji: "🪁", name: "ว่าวมังกร" },
-  { emoji: "🚲", name: "จักรยานน้อย" },
-] as const;
-
-/** ช่วงราคาตามรอบ — ยากขึ้นเรื่อยๆ (สตางค์) */
-function priceRangeForRound(round: number): { min: number; max: number } {
-  if (round === 1) return { min: 300, max: 900 }; // 3-9 บาท
-  if (round === 2) return { min: 1000, max: 2000 }; // 10-20 บาท
-  if (round === 3) return { min: 2000, max: 5000 }; // 20-50 บาท
-  if (round === 4) return { min: 5000, max: 12000 }; // 50-120 บาท
-  return { min: 525, max: 1575 }; // รอบสุดท้าย: มีสตางค์ (เช่น 6.25, 12.75)
-}
-
-/** สุ่มราคาในช่วง ปัดเป็น 25 สตางค์ */
+/** สุ่มราคาในช่วงของรอบนั้น ปัดเป็น 25 สตางค์ */
 function randomPrice(round: number): number {
-  const { min, max } = priceRangeForRound(round);
+  const ranges = MARKET_GAME.priceRanges;
+  const { min, max } = ranges[Math.min(round, ranges.length) - 1];
   const steps = Math.floor((max - min) / 25) + 1;
   return min + Math.floor(Math.random() * steps) * 25;
 }
 
-function randomProduct() {
+function randomProduct(): Product {
   return PRODUCTS[Math.floor(Math.random() * PRODUCTS.length)];
 }
 
 type Feedback = { kind: "correct" } | { kind: "over" } | { kind: "under" } | null;
 
 interface RoundState {
-  product: (typeof PRODUCTS)[number];
+  product: Product;
   price: number;
 }
 
@@ -109,8 +91,8 @@ export default function MarketPage() {
       // ✅ จ่ายตรง!
       sfxCorrect();
       sfxStar();
-      addStars(1);
-      addCoins(1);
+      addStars(MARKET_GAME.starsPerWin);
+      addCoins(MARKET_GAME.coinsPerWin);
       recordMarketRound(true);
       setGameStars((s) => s + 1);
       setFeedback({ kind: "correct" });
@@ -290,18 +272,14 @@ export default function MarketPage() {
           <section className="mt-6 text-center">
             {feedback?.kind === "correct" && (
               <p className="animate-celebrate text-2xl font-extrabold text-emerald-600">
-                🎉 ถูกต้องนะเก่งมาก! ได้ดาว 1 ดวง
+                {MESSAGES.marketCorrect}
               </p>
             )}
             {feedback?.kind === "over" && (
-              <p className="text-xl font-bold text-orange-500">
-                🙀 เงินเกินไปแล้ว! ลองเอาออกบ้างสิ
-              </p>
+              <p className="text-xl font-bold text-orange-500">{MESSAGES.marketOver}</p>
             )}
             {feedback?.kind === "under" && (
-              <p className="text-xl font-bold text-sky-600">
-                🤔 ยังใส่ไม่พอเงิน ใส่เพิ่มอีกนิดนะ
-              </p>
+              <p className="text-xl font-bold text-sky-600">{MESSAGES.marketUnder}</p>
             )}
             <button
               type="button"

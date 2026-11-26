@@ -6,44 +6,24 @@ import StarBar from "@/components/StarBar";
 import BanknoteSVG from "@/components/money/BanknoteSVG";
 import CoinSVG from "@/components/money/CoinSVG";
 import SpeakButton from "@/components/SpeakButton";
+import { CHANGE_GAME, MESSAGES } from "@/config/bahtland";
 import { ALL_MONEY, getMoneyById, satangToText } from "@/lib/money";
 import { addCoins, addStars, recordChangeRound, useProgress } from "@/lib/progress";
 import { sfxCorrect, sfxPop, sfxRemove, sfxStar, sfxWin, sfxWrong } from "@/lib/sfx";
 
-const TOTAL_ROUNDS = 5;
-
-/** สินค้าในร้านพี่อั่งเปา */
-const PRODUCTS = [
-  { emoji: "🍜", name: "ก๋วยเตี๋ยว" },
-  { emoji: "🧃", name: "น้ำผลไม้" },
-  { emoji: "🍪", name: "คุกกี้" },
-  { emoji: "🎈", name: "ลูกโป่ง" },
-  { emoji: "🎨", name: "สีระบายน้ำ" },
-  { emoji: "🧢", name: "หมวกแก๊ป" },
-  { emoji: "🪀", name: "ตัวเด้งยาง" },
-  { emoji: "🍧", name: "น้ำแข็งไส" },
-  { emoji: "🥁", name: "กลองเด็ก" },
-  { emoji: "🛴", name: "สเก็ตบอร์ด" },
-] as const;
+/** ⚙️ ตั้งค่าสินค้า/โจทย์/จำนวนรอบ ทั้งหมดอยู่ที่ src/config/bahtland.ts (หัวข้อ 4) */
+const TOTAL_ROUNDS = CHANGE_GAME.totalRounds;
+const PRODUCTS = CHANGE_GAME.products;
+type Product = (typeof PRODUCTS)[number];
 
 /**
- * ตั้งโจทย์ตามรอบ: สุ่มราคา (ปัดเป็น 25 สตางค์) แล้วเลือกธนบัตรที่ลูกค้าจ่าย
+ * ตั้งโจทย์ตามรอบ: สุ่มราคา (ปัดเป็น 25 สตางค์) แล้วใช้ราคาที่ลูกค้าจ่ายตามรอบนั้น
  * ให้ยอดทอนอยู่ในช่วงที่เหมาะกับระดับรอบ
  */
-function makeQuestion(round: number): { product: (typeof PRODUCTS)[number]; price: number; paid: number } {
+function makeQuestion(round: number): { product: Product; price: number; paid: number } {
   const product = PRODUCTS[Math.floor(Math.random() * PRODUCTS.length)];
-  let min: number, max: number, paid: number;
-  if (round === 1) {
-    min = 300; max = 900; paid = 2000; // ทอน 11-17 บาท
-  } else if (round === 2) {
-    min = 1000; max = 1900; paid = 2000; // ทอน 1-10 บาท
-  } else if (round === 3) {
-    min = 2000; max = 4500; paid = 5000; // ทอน 5-30 บาท
-  } else if (round === 4) {
-    min = 5000; max = 9500; paid = 10000; // ทอน 5-50 บาท
-  } else {
-    min = 525; max = 1975; paid = 2000; // ทอนมีสตางค์ เช่น 12.50
-  }
+  const rounds = CHANGE_GAME.rounds;
+  const { min, max, paid } = rounds[Math.min(round, rounds.length) - 1];
   const steps = Math.floor((max - min) / 25) + 1;
   const price = min + Math.floor(Math.random() * steps) * 25;
   return { product, price, paid };
@@ -108,8 +88,8 @@ export default function ChangePage() {
     if (totalPicked === changeDue) {
       sfxCorrect();
       sfxStar();
-      addStars(1);
-      addCoins(1);
+      addStars(CHANGE_GAME.starsPerWin);
+      addCoins(CHANGE_GAME.coinsPerWin);
       recordChangeRound(true);
       setGameStars((s) => s + 1);
       setFeedback({ kind: "correct" });
@@ -306,18 +286,14 @@ export default function ChangePage() {
           <section className="mt-6 text-center">
             {feedback?.kind === "correct" && (
               <p className="animate-celebrate text-2xl font-extrabold text-emerald-600">
-                🎉 ทอนถูกต้อง! ลูกค้ายิ้มแป้น ได้ดาว 1 ดวง
+                {MESSAGES.changeCorrect}
               </p>
             )}
             {feedback?.kind === "over" && (
-              <p className="text-xl font-bold text-orange-500">
-                😱 ทอนเกินไปแล้ว! ร้านจะขาดทุนนะ เอาออกบ้างสิ
-              </p>
+              <p className="text-xl font-bold text-orange-500">{MESSAGES.changeOver}</p>
             )}
             {feedback?.kind === "under" && (
-              <p className="text-xl font-bold text-sky-600">
-                🤔 ทอนยังไม่พอ ลูกค้าจะงอนนน ใส่เพิ่มหน่อย
-              </p>
+              <p className="text-xl font-bold text-sky-600">{MESSAGES.changeUnder}</p>
             )}
             <button
               type="button"
