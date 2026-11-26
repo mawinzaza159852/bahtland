@@ -44,6 +44,27 @@ npm start
 
 ## 🎨 วิธีปรับแต่งสำหรับครู/ผู้ปกครอง
 
+### 🗺️ แผนที่แก้โค้ด — อยากแก้อะไร ไปตรงไหน
+
+| อยากแก้อะไร | ไฟล์ | จุดที่แก้ |
+|---|---|---|
+| คำบรรยาย/เรื่องเล่าเหรียญ-ธนบัตร (เสียงพากย์อ่านข้อความนี้) | `src/lib/money.ts` | `descFront` / `descBack` ของแต่ละชนิด |
+| เพิ่ม-ลบเหรียญ/ธนบัตร หรือแก้สี | `src/lib/money.ts` | `COINS` (~บรรทัด 43), `BANKNOTES` (~125) |
+| สินค้า/ราคา/ความยาก — เกมตลาดนัด | `src/app/market/page.tsx` | `PRODUCTS` (~16), `priceRangeForRound()` (~30) |
+| จำนวนรอบ — เกมตลาดนัด | `src/app/market/page.tsx` | `TOTAL_ROUNDS` (~13) |
+| สินค้า/โจทย์ทอนเงิน | `src/app/change/page.tsx` | `PRODUCTS` (~16), `makeQuestion()` (~33) |
+| จำนวนรอบ — เกมทอนเงิน | `src/app/change/page.tsx` | `TOTAL_ROUNDS` (~13) |
+| เหรียญตรา (badges) และเงื่อนไขการได้รับ | `src/lib/progress.ts` | `BADGES` (~36) + ฟังก์ชัน `addStars` / `recordMarketRound` / `recordChangeRound` |
+| สี พื้นหลัง แอนิเมชันทั้งหมด | `src/app/globals.css` | ทั้งไฟล์ |
+| ฟอนต์ และชื่อเว็บ (แท็บเบราว์เซอร์) | `src/app/layout.tsx` | `Mali({...})` (~6), `metadata` |
+| การ์ด 4 โซนในหน้าแรก | `src/app/page.tsx` | `ZONES` (~4) |
+| รูปทรงเหรียญ/ธนบัตรการ์ตูน | `src/components/money/CoinSVG.tsx`, `BanknoteSVG.tsx` | ทั้งไฟล์ |
+| รูปเงินจริง (ภาพถ่าย) | `public/images/money/` + `src/lib/money.ts` | ฟิลด์ `images` |
+| เสียงเอฟเฟกต์เกม | `src/lib/sfx.ts` | ฟังก์ชัน `sfxPop` / `sfxCorrect` / `sfxWrong` / `sfxWin` |
+| ความเร็วเสียงพากย์ | `src/lib/speech.ts` | ค่า `rate` ใน `speak()` |
+
+> แก้เสร็จแล้วอัปเดตเว็บด้วย `git add . && git commit -m "..." && git push` (ดูหัวข้อ Auto-deploy ด้านล่าง)
+
 ### 1. เปลี่ยนรูปเหรียญ/ธนบัตรเป็นภาพถ่ายจริงของห้องเรียน
 
 วางไฟล์รูปในโฟลเดอร์ `public/images/money/` โดยใช้ชื่อไฟล์ตามนี้:
